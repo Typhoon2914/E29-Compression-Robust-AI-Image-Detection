@@ -26,6 +26,12 @@ __pycache__/
 # Allow B-Free source manifests, but never track extracted image folders
 /DataSet/*/
 
+# Hugging Face datasets and cached binary data
+*.parquet
+*.arrow
+*.feather
+*.hf_cache
+
 # LaTeX build files
 *.aux
 *.bbl
