@@ -65,6 +65,15 @@ jobs:
           for key in ("Compression-Robust", "References", "DCT"):
               if key.lower() not in text.lower():
                   raise SystemExit(f"Expected text missing from generated PDF: {key}")
+          # Guard against PDF builds that succeed while the literature table
+          # contains unresolved "?" citation placeholders.
+          if "Table 1:" not in text:
+              raise SystemExit("Literature table missing from PDF")
+          literature = text.split("Table 1:", 1)[1].split("Unlike papers", 1)[0]
+          for citation in ("Wang et al. (2020)", "Zhu et al. (2023)", "Pontorno et al. (2024)"):
+              if citation not in literature:
+                  raise SystemExit(f"Unresolved literature citation in PDF: {citation}")
+          print("PASS: literature table contains resolved author-year citations.")
           print("PASS: PDF exists, is readable, and contains expected sections.")
           PY
 
