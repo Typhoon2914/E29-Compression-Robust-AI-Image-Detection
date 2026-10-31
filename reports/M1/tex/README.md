@@ -29,3 +29,5 @@ Before submission, confirm actual team contributions, dataset rights, citations 
 The self-contained revised source was locally compiled with latexmk and BibTeX-compatible processing; output was seven pages, with no missing figure or unresolved citation errors.
 
 CI check: the M1 PDF build is validated by `.github/workflows/build-m1-latex.yml`; the generated PDF is retained as a workflow artifact, not committed.
+
+Verification note: the GitHub Actions check compiles the self-contained M1 source and validates PDF readability; PDFs remain workflow artifacts.
