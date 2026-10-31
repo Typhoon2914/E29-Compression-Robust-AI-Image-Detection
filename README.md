@@ -11,7 +11,7 @@ How do classical 8×8 DCT-statistics features and a learned image detector compa
 - **M3:** final held-out comparisons, robustness training/ablation, limitations, source code and final report/demo.
 
 ## Datasets
-Planned: B-Free dataset, based on COCO real images and SD 2.1 self-conditioned generated images. The source archives are **not** part of this repository. Preserve each sample's underlying COCO ID and use the dataset's original `train_list.csv`/`valid_list.csv` so that related real/generated views do not cross train/test splits. Do not claim results until images are acquired, verified and evaluated. Verify rights/terms for all original images before reuse.
+Planned: B-Free dataset, based on COCO real images and SD 2.1 self-conditioned generated images. The source archives are **not** part of this repository. Preserve each sample's underlying COCO ID. **Important:** all 10,304 IDs in the original `valid_list.csv` also occur in the 51,517-row `train_list.csv`; these files are not independent splits. Run `python src/build_bfree_splits.py` to reserve published validation IDs for our held-out test, remove them from training, and create a separate internal validation split. Group all real/generated/edited variants of each source ID together. Do not claim results until images are acquired, verified and evaluated. Verify rights/terms for all original images before reuse.
 
 Source download directory: https://www.grip.unina.it/download/prog/B-Free/training_data/
 
