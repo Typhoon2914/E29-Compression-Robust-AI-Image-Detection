@@ -156,6 +156,7 @@ def main():
     p.add_argument("--n-test", type=int, default=100, help="Per class")
     p.add_argument("--image-size", type=int, default=128)
     p.add_argument("--seed", type=int, default=681)
+    p.add_argument("--validation-only", action="store_true", help="Do not load or evaluate held-out test images; use this for scaling/tuning experiments.")
     p.add_argument("--qfs", type=int, nargs="*", default=[95, 75, 50, 30])
     args = p.parse_args()
     if args.image_size <= 0 or args.image_size % 8:
@@ -198,14 +199,15 @@ def main():
         split: balanced_sample(filtered[split], count, args.seed + 19 * i)
         for i, (split, count) in enumerate(counts.items())
     }
+    active_splits = ("train", "validation") if args.validation_only else ("train", "validation", "test")
     images = {}
-    for split in ("train", "validation", "test"):
+    for split in active_splits:
         print(f"Reading {split}: {len(selected[split])} selected images...", flush=True)
         images[split] = load_images(shards[split], selected[split], args.image_size)
 
     manifest = []
     pixel_hash_split = {}
-    for split in ("train", "validation", "test"):
+    for split in active_splits:
         for row in selected[split]:
             image_hash = hashlib.sha256(images[split][row["row"]].tobytes()).hexdigest()
             if image_hash in pixel_hash_split and pixel_hash_split[image_hash] != split:
@@ -268,7 +270,7 @@ def main():
     print("Saved trained classical model:", model_path.resolve(), flush=True)
 
     evaluations = []
-    for split in ("validation", "test"):
+    for split in (("validation",) if args.validation_only else ("validation", "test")):
         for quality in [None] + args.qfs:
             x, y = make_features(split, quality)
             probabilities = classifier.predict_proba(x)[:, 1]
@@ -292,6 +294,7 @@ def main():
         "dataset": "Rajarshi-Roy-research/Defactify_Image_Dataset",
         "shards": {k: str(v) for k, v in shards.items()},
         "seed": args.seed,
+        "validation_only": args.validation_only,
         "image_size": args.image_size,
         "per_class_counts": counts,
         "jpeg_quality_factors": args.qfs,
@@ -314,7 +317,7 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.figure(figsize=(7.5, 4.5))
-    for split in ("validation", "test"):
+    for split in (("validation",) if args.validation_only else ("validation", "test")):
         records = sorted(
             (x for x in evaluations if x["split"] == split and x["qf"] != "clean"),
             key=lambda x: int(x["qf"]),
