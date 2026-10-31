@@ -62,7 +62,7 @@ jobs:
           print(f"PDF valid, bytes={pdf.stat().st_size}, pages={page_count}")
           if page_count < 3 or page_count > 25:
               raise SystemExit(f"Unexpected page count: {page_count}")
-          for key in ("Compression-Robust", "References", "Logistic Regression"):
+          for key in ("Compression-Robust", "References", "DCT"):
               if key.lower() not in text.lower():
                   raise SystemExit(f"Expected text missing from generated PDF: {key}")
           print("PASS: PDF exists, is readable, and contains expected sections.")
