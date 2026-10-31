@@ -23,7 +23,10 @@ __pycache__/
 /checkpoints/
 /models/
 
-# Allow B-Free source manifests, but never track extracted image folders\n/DataSet/*/\n\n# LaTeX build files
+# Allow B-Free source manifests, but never track extracted image folders
+/DataSet/*/
+
+# LaTeX build files
 *.aux
 *.bbl
 *.blg
