@@ -1,0 +1,77 @@
+name: Compile and validate M1 LaTeX
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-m1-latex.yml"
+      - "reports/M1/tex/**"
+  pull_request:
+    paths:
+      - ".github/workflows/build-m1-latex.yml"
+      - "reports/M1/tex/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-m1:
+    name: Build PDF and verify references
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Compile with latexmk and BibTeX
+        uses: xu-cheng/latex-action@v4
+        with:
+          root_file: m1_project29_measured.tex
+          working_directory: reports/M1/tex
+          texlive_version: "2025"
+          compiler: latexmk
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+
+      - name: Inspect build log and bibliography
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd reports/M1/tex
+          test -s m1_project29_measured.pdf
+          test -s m1_project29_measured.bbl
+          test -s m1_project29_measured.log
+          grep -Fq '\bibitem' m1_project29_measured.bbl
+          if grep -Ei 'Citation .* undefined|There were undefined citations|Reference .* undefined|There were undefined references|File .* not found|Emergency stop|Fatal error' m1_project29_measured.log; then
+            echo "::error::LaTeX contains unresolved citations/references or missing files."
+            exit 1
+          fi
+
+      - name: Verify PDF content and page count
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check pypdf
+          python - <<'PY'
+          from pathlib import Path
+          from pypdf import PdfReader
+          pdf = Path("reports/M1/tex/m1_project29_measured.pdf")
+          reader = PdfReader(str(pdf))
+          page_count = len(reader.pages)
+          text = "\n".join((page.extract_text() or "") for page in reader.pages)
+          print(f"PDF valid, bytes={pdf.stat().st_size}, pages={page_count}")
+          if page_count < 3 or page_count > 25:
+              raise SystemExit(f"Unexpected page count: {page_count}")
+          for key in ("Compression-Robust", "References", "Logistic Regression"):
+              if key.lower() not in text.lower():
+                  raise SystemExit(f"Expected text missing from generated PDF: {key}")
+          print("PASS: PDF exists, is readable, and contains expected sections.")
+          PY
+
+      - name: Upload compiled PDF as an Actions artifact (not a repository commit)
+        uses: actions/upload-artifact@v4
+        with:
+          name: E29-M1-Compiled-PDF
+          path: reports/M1/tex/m1_project29_measured.pdf
+          if-no-files-found: error
+          retention-days: 14
