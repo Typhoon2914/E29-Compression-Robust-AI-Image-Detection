@@ -11,9 +11,15 @@ How do classical 8×8 DCT-statistics features and a learned image detector compa
 - **M3:** final held-out comparisons, robustness training/ablation, limitations, source code and final report/demo.
 
 ## Datasets
-Planned: B-Free dataset, based on COCO real images and SD 2.1 self-conditioned generated images. The source archives are **not** part of this repository. Preserve each sample's underlying COCO ID. **Important:** all 10,304 IDs in the original `valid_list.csv` also occur in the 51,517-row `train_list.csv`; these files are not independent splits. Run `python src/build_bfree_splits.py` to reserve published validation IDs for our held-out test, remove them from training, and create a separate internal validation split. Group all real/generated/edited variants of each source ID together. Do not claim results until images are acquired, verified and evaluated. Verify rights/terms for all original images before reuse.
+**Current M1 pilot:** [Defactify Image Dataset](https://huggingface.co/datasets/Rajarshi-Roy-research/Defactify_Image_Dataset), with separate Parquet shards for training, validation and testing. Initial local download consists of one shard from each split; class distribution, caption overlaps, model-source composition and usage rights must be checked before drawing conclusions. Inspect with:
 
-Source download directory: https://www.grip.unina.it/download/prog/B-Free/training_data/
+```powershell
+python src/inspect_defactify.py --root DataSet/Defactify
+```
+
+The files are local only and ignored by Git. Check the dataset's author-stated licensing terms before redistribution.
+
+**Optional later dataset:** [B-Free](https://grip-unina.github.io/B-Free/) for COCO real / SD2.1-generated image pairs. Its source CSV files are **not disjoint**: the 10,304 source IDs in `valid_list.csv` all occur in `train_list.csv`. If using B-Free, execute `src/build_bfree_splits.py` and keep related image IDs together.
 
 ## Reproducibility and integrity
 - Record image counts, COCO IDs, source types, checksum or manifest, random seed, preprocessing and JPEG QFs.
