@@ -12,13 +12,18 @@
 - LaTeX and BibTeX **source only** in `reports/M1/tex/`. No PDF uploaded there.
 
 ## Before submission — action required
-- [ ] Place figure assets `project29_pipeline.png` and `m1_robustness_plot.png` under `reports/M1/tex/figures/` (they are in the source-only package shared with the team).
+- [x] The report now has self-contained TikZ/PGFPlots figures; no external PNG dependencies.
 - [ ] Cross-check text and numerical table against local `results/defactify_pilot/metrics.csv` and `experiment.json`.
 - [ ] Confirm proposed role assignments and avoid attributing work not actually done by a member.
 - [ ] Check the professor's submission instructions and what access the private GitHub repository requires.
 - [ ] Verify paper references/bibliography and document source dataset usage rights (Defactify's card directs users to contact the authors).
-- [ ] Compile locally and check citations, figures and page layout; submit via the required LMS or instructor channel.
+- [x] Revised source compiled in a local check (7 pages, no missing graphics or unresolved citations). **The team must still compile and visually review on its own Windows machine**, then submit via the required LMS or instructor channel.
 - [ ] Optionally commit **small** processed evidence only under `reports/M1/evidence/` (the raw Parquet datasets remain excluded).
+
+## Reproducibility update (team-provided evidence)
+- [x] Internal consistency verification passed, including split manifests, balanced counts, sample-image hashes and confusion-matrix arithmetic.
+- [x] Independent rerun produced identical metrics.csv lines (no Compare-Object differences).
+- [ ] The latest code can now save a trusted local model checkpoint after training; re-run to produce this artifact. Model checkpoints remain Git-ignored.
 
 ## Not expected to be complete at M1
 - A trained CNN detector (M2).
