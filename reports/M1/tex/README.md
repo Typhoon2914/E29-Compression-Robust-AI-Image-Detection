@@ -1,17 +1,17 @@
 # Milestone 1 — LaTeX source
 
-The editable source of the prepared seven-page M1 report is:
+- `m1_project29_measured.tex` — the complete editable proposal, measured pilot results and **self-contained TikZ/PGFPlots figures**.
+- `references.bib` — required BibTeX bibliography source.
 
-- `m1_project29_measured.tex` — complete proposal and real pilot results
-- `references.bib` — BibTeX references
-- `figures/project29_pipeline.png` — project workflow diagram
-- `figures/m1_robustness_plot.png` — M1 baseline graph
+**No PNG figures are required by this revised source. No compiled PDFs have been committed.**
 
-**No compiled PDF is committed in this directory.**
+To compile locally from this folder, either run:
 
-The two figures are part of the source-only package provided separately to the project team. Place those PNG files into `figures/` before compiling this document. Images in `figures/` are illustration/plot assets, **not raw dataset photographs**.
+```powershell
+latexmk -pdf -interaction=nonstopmode -halt-on-error m1_project29_measured.tex
+```
 
-To compile locally from this directory (with a TeX distribution installed):
+Or explicitly run the full bibliography sequence:
 
 ```powershell
 pdflatex m1_project29_measured.tex
@@ -20,6 +20,10 @@ pdflatex m1_project29_measured.tex
 pdflatex m1_project29_measured.tex
 ```
 
-The compiler generates a local PDF for submission, but **do not commit compiled PDFs under `tex/`**. If your instructor requests the PDF separately, submit it through the required course platform.
+The first LaTeX pass can show undefined citations; successful BibTeX and subsequent LaTeX passes resolve them. If latexmk previously failed due to missing PNGs, clean auxiliary output and rerun. PGFPlots and TikZ are standard LaTeX packages that should be installed in your TeX distribution.
 
-Before submission, confirm the proposed roles with all members; verify citations, source image rights and dataset attribution; compare numeric tables against your local `results/defactify_pilot/metrics.csv`; confirm the deadline and instructor access to this private repository.
+The compiler may generate a PDF locally for LMS submission, but **do not commit compiled PDFs under `tex/`**. The revised figures are rendered directly from their LaTeX source. The repository's ignore rules prevent committing PDFs under this folder.
+
+Before submission, confirm actual team contributions, dataset rights, citations and that numeric tables match local `results/defactify_pilot/metrics.csv`. The instructor must have access to the private repository if required.
+
+The self-contained revised source was locally compiled with latexmk and BibTeX-compatible processing; output was seven pages, with no missing figure or unresolved citation errors.
