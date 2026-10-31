@@ -5,6 +5,10 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{booktabs}
 \usepackage[round]{natbib}
 \usepackage{hyperref}
@@ -80,8 +84,23 @@ The five generator categories are Stable Diffusion 2.1, SDXL, Stable Diffusion 3
 \label{sec:method}
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.94\linewidth]{figures/project29_pipeline.png}
-\caption{Planned shared input and robustness protocol. Both detectors evaluate the same image identities at the same JPEG quality levels.}
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=blue!45!black,fill=blue!5,rounded corners=3pt,align=center,minimum height=8mm,text width=40mm},
+  link/.style={-{Latex[length=2.4mm]},thick,draw=blue!60!black}
+]
+\node[box] (input) at (0,0) {Real and AI-generated images};
+\node[box] (jpeg) at (0,-1.05) {Shared resize and JPEG quality factors};
+\node[box,text width=31mm] (dct) at (-2.15,-2.25) {DCT statistics + logistic regression (M1)};
+\node[box,text width=31mm] (cnn) at (2.15,-2.25) {Learned CNN detector (M2)};
+\node[box] (metrics) at (0,-3.55) {Accuracy, ROC-AUC and robustness comparison};
+\draw[link] (input)--(jpeg);
+\draw[link] (jpeg.south) -- ++(0,-0.12) -| (dct.north);
+\draw[link] (jpeg.south) -- ++(0,-0.12) -| (cnn.north);
+\draw[link] (dct.south) |- (metrics.west);
+\draw[link] (cnn.south) |- (metrics.east);
+\end{tikzpicture}
+\caption{Shared input and JPEG evaluation protocol. The DCT detector has been implemented for M1; the learned detector is planned for M2.}
 \label{fig:pipeline}
 \end{figure}
 
