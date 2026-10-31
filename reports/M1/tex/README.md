@@ -27,3 +27,5 @@ The compiler may generate a PDF locally for LMS submission, but **do not commit 
 Before submission, confirm actual team contributions, dataset rights, citations and that numeric tables match local `results/defactify_pilot/metrics.csv`. The instructor must have access to the private repository if required.
 
 The self-contained revised source was locally compiled with latexmk and BibTeX-compatible processing; output was seven pages, with no missing figure or unresolved citation errors.
+
+Visual QA: Pipeline diagram spacing revised and CI now asserts author-year names in the literature table (rather than accepting `?` placeholders).
