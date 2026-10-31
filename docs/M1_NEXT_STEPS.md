@@ -3,7 +3,9 @@
 - [ ] Download `train_list.csv` and `valid_list.csv` from official B-Free training_data.
 - [ ] Download `COCO_real_512.zip` and `SD2.1_selfconditioned.zip` outside the repository. These are about 21 GB and 20 GB respectively.
 - [ ] Check dataset folder names, file IDs, file integrity and source licensing, then sample a small matched set of image pairs.
-- [ ] Preserve the underlying COCO IDs and original train/validation boundaries. Related real/generated variations must never cross splits. Set aside a held-out test subset from source IDs before evaluating.
+- [x] Check CSVs: original train has 51,517 distinct IDs; the original validation's 10,304 distinct IDs are **all inside** the train list. These are not disjoint experiment splits.
+- [ ] Run `python src/build_bfree_splits.py --pilot-train 150 --pilot-val 50 --pilot-test 50` after pulling changes. It reserves original valid IDs as held-out test, subtracts them from training and creates a disjoint internal validation pool. It writes metadata to ignored `results/splits/`.
+- [ ] Preserve underlying COCO IDs; keep every associated real/generated/edited version in the same partition. Do not evaluate on a source ID used during training.
 - [ ] Run a classical DCT-feature + logistic-regression detector on an actual train/test split.
 - [ ] Evaluate the fixed detector on the same held-out images at clean and multiple JPEG quality factors (e.g. 95, 75, 50, 30).
 - [ ] Record accuracy, balanced accuracy, F1, ROC-AUC, confusion matrices, sample sizes, provenance, preprocessing and any limitations.
