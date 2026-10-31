@@ -25,6 +25,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score, roc_auc_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from joblib import dump
 
 
 def normalize_caption(value):
@@ -235,6 +236,36 @@ def main():
         LogisticRegression(max_iter=2000, class_weight="balanced", random_state=args.seed),
     )
     classifier.fit(x_train, y_train)
+
+    # Persist the complete StandardScaler + LogisticRegression pipeline.
+    # A joblib checkpoint is executable Python deserialization: load only
+    # checkpoints produced locally by this trusted project.
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    model_path = args.out_dir / "dct_logreg.joblib"
+    dump(classifier, model_path)
+    model_metadata = {
+        "model_path": model_path.name,
+        "model_type": "StandardScaler + LogisticRegression",
+        "train_split": "train",
+        "train_image_count": len(y_train),
+        "n_features": int(x_train.shape[1]),
+        "preprocessing": {
+            "resize": [args.image_size, args.image_size],
+            "resize_method": "PIL BICUBIC",
+            "color_channel": "Pillow YCbCr / Y",
+            "block_size": 8,
+            "transform": "orthonormal DCT-II",
+            "features": "mean and std of log1p(abs(DCT)) at 64 frequencies plus 5 Y statistics",
+            "jpeg_test_subsampling": "4:4:4",
+        },
+        "seed": args.seed,
+        "dataset": "Defactify, first training Parquet shard",
+        "note": "Trained on clean images only; original test images are not used for fitting.",
+    }
+    (args.out_dir / "model_metadata.json").write_text(
+        json.dumps(model_metadata, indent=2) + "\n", encoding="utf-8"
+    )
+    print("Saved trained classical model:", model_path.resolve(), flush=True)
 
     evaluations = []
     for split in ("validation", "test"):
