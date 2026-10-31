@@ -154,8 +154,27 @@ Test & 30 & 60.5 & 60.5 & 0.644\\
 \end{table}
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.80\linewidth]{figures/m1_robustness_plot.png}
-\caption{Classical baseline accuracy measured on the selected Defactify pilot. The points are recreated from logged terminal metrics. ``Clean'' is tabulated separately and is not assigned an artificial QF.}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.89\linewidth,
+  height=5.2cm,
+  xlabel={JPEG quality factor},
+  ylabel={Balanced accuracy (\%)},
+  xmin=25,xmax=100,ymin=45,ymax=80,
+  xtick={30,50,75,95},
+  grid=major,
+  grid style={gray!20},
+  legend pos=north west,
+  legend style={font=\small,draw=none,fill=white},
+  tick label style={font=\small}
+]
+\addplot+[blue,thick,mark=*] coordinates {(30,56.5) (50,53.5) (75,55.5) (95,70.5)};
+\addlegendentry{Validation}
+\addplot+[red!75!black,thick,mark=square*] coordinates {(30,60.5) (50,58.5) (75,55.5) (95,69.5)};
+\addlegendentry{Test}
+\end{axis}
+\end{tikzpicture}
+\caption{Measured DCT pilot balanced accuracy under JPEG recompression; values from the recorded local experiment. The clean condition is reported separately in Table~\ref{tab:pilot}. Higher QF means less compression.}
 \label{fig:robustness}
 \end{figure}
 \textbf{Interpretation.} Clean held-out test accuracy is 66.0\% (132 of 200 images), and QF 30 accuracy is 60.5\% (121 of 200); ROC-AUC declines from 0.760 to 0.644. The effect is not monotonic: for example, QF 95 test accuracy (69.5\%) exceeds clean (66.0\%), and QF 30 exceeds QF 75. This is a small exploratory sample, not strong evidence of a universal trend. The results motivate larger-sample estimates and a side-by-side comparison with a learned detector at M2. We do not yet claim successful AI-edit detection or robustness across arbitrary image generators and sources.
