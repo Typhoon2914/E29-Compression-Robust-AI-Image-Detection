@@ -41,3 +41,6 @@ __pycache__/
 *.out
 *.synctex.gz
 *.toc
+
+# Keep compiled PDFs out of LaTeX source folders
+/reports/M1/tex/*.pdf
