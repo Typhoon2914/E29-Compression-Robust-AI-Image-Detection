@@ -1,0 +1,34 @@
+.venv/
+.mamba/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Datasets, archives and generated artifacts
+/data/
+/downloads/
+/raw_data/
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+/results/
+/checkpoints/
+/models/
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
