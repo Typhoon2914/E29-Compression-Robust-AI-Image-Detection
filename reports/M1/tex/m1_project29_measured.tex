@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+% Adapted directly from the supplied m1_proposal.tex milestone template.
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[round]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em}
+
+\title{\LARGE Project Proposal \& Literature Review\\[4pt]
+\large Compression-Robust Detection of AI-Generated/Edited Images}
+\author{Ahmed Mohamed Gamal Eldin Labeeb Elkaisony (2501885)\\Mostafa Mohamed Mohamed Hegazy Mohamed (2501908)\\Omar Abd El-Rahman Mohamed Taman (2501878)}
+\date{Milestone 1 --- 31 October 2026\\ CSE 681 --- Advanced Digital Image and Video Processing}
+\begin{document}
+\maketitle
+\noindent\textbf{Status:} M1 technical feasibility pilot completed on a reproducible subset of Defactify. The report distinguishes measured results from future M2/M3 work. Team role assignments and dataset reuse terms require final confirmation.\par\medskip
+
+\begin{abstract}
+AI-generated images are difficult to distinguish from natural photographs, and JPEG recompression may alter the subtle traces on which forensic detectors rely. We propose a controlled comparison of a classical 8$\times$8 discrete cosine transform (DCT)-statistics detector and a lightweight learned image classifier, evaluated under multiple JPEG quality factors (QFs). For M1, we implemented a reproducible classical pilot using 400 training, 200 validation and 200 held-out test images selected from the Defactify dataset. The classical model achieved 66.0\% clean test accuracy and 0.760 ROC-AUC; after JPEG recompression at QF 30 these became 60.5\% and 0.644, respectively. The pilot demonstrates feasibility but is too small to establish general detector robustness. The neural detector, larger-sample tests and JPEG-aware training are planned for M2/M3.
+\end{abstract}
+
+\section{Problem Statement \& Motivation}
+AI-generated imagery can be used in normal creative workflows but also presents provenance and authenticity challenges. Reliable detection is important because an image may be recompressed by messaging platforms or websites before it reaches a detector. JPEG uses block-based DCT coefficients and quantization; recompression can suppress or change subtle statistical artifacts. Our project examines whether frequency-domain features and a learned classifier remain informative at quality factors (QF) 95, 75, 50, and 30. This connects directly to the course topics of spatial/frequency-domain image processing, discrete transforms, and compression. The scope is binary \emph{real vs. fully generated} image detection; localized edits and cross-generator generalization are stretch goals, not promised core outcomes.
+
+\section{Related Work}
+\begin{table}[ht]
+\centering
+\caption{Grounded literature starting points.}
+\label{tab:refs}
+\small
+\begin{tabular}{@{}p{0.23\linewidth}p{0.08\linewidth}p{0.59\linewidth}@{}}
+\toprule
+\textbf{Reference} & \textbf{Year} & \textbf{Relevance}\\
+\midrule
+\citet{wang2020cnnspot} & 2020 & Standard CNN-based detection shows that learned image artifacts can be predictive but may depend on processing and source.\\
+\citet{zhu2023genimage} & 2023 & GenImage provides a large real/generated dataset and evaluates detectors under degraded-image conditions, including compression.\\
+\citet{pontorno2024dcttraces} & 2024 & DCT coefficient distributions and JPEG persistence directly motivate our classical frequency-statistics baseline.\\
+\citet{wang2023dire} & 2023 & Diffusion reconstruction error offers a detection cue distinct from ordinary image statistics, illustrating detector generalization issues.\\
+\citet{chen2024drct} & 2024 & DRCT studies cross-generator robustness using reconstructed hard samples and contrastive training.\\
+\citet{li2025aigibench} & 2025 & AIGIBench highlights real-world degradation, generalization and preprocessing fragility as important evaluation issues.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These references motivate both the learned detector and our controlled robustness evaluation. The DCT-trace analysis in \citet{pontorno2024dcttraces} provides the closest technical point of comparison for the classical baseline. We do not yet claim an exact reproduction of its published model. Unlike papers proposing compute-intensive new diffusion-based detection features, the proposed course contribution is a feasible, transparent comparison of a classical DCT-statistics baseline and a compact learned detector on the same images. The compression-robustness question also relates to degraded-image classification in \citet{zhu2023genimage} and the practical robustness concerns in \citet{li2025aigibench}. We will explicitly avoid claiming state-of-the-art performance from small, unmatched samples.
+
+\section{Dataset \& Baseline Plan}
+\label{sec:data}
+\textbf{Main data source:} The Defactify Image Dataset
+(\href{https://huggingface.co/datasets/Rajarshi-Roy-research/Defactify_Image_Dataset}{public dataset card})
+contains real photos and images from five generative models. The published data has separate training, validation and test Parquet shards. Our M1 pilot uses \emph{only the first shard of each published split}, not the full 96,000-image dataset. The dataset card requests contacting the authors concerning licensing; we therefore do not redistribute any raw images and will document permission/usage terms before further release.
+\begin{table}[ht]
+\centering
+\caption{Available local Defactify shards and sampled M1 pilot; counts in each cell are real/generated.}
+\label{tab:data}
+\small
+\begin{tabular}{@{}p{0.20\linewidth}p{0.30\linewidth}p{0.33\linewidth}@{}}
+\toprule
+\textbf{Partition} & \textbf{Available in first shard} & \textbf{Pilot sample}\\
+\midrule
+Training & 1,000 / 5,000 & 200 / 200 (400 total)\\
+Validation & 734 / 3,766 & 100 / 100 (200 total)\\
+Test & 937 / 4,688 & 100 / 100 (200 total)\\
+\bottomrule
+\end{tabular}
+\end{table}
+The five generator categories are Stable Diffusion 2.1, SDXL, Stable Diffusion 3, DALL-E 3 and Midjourney v6. Binary classes were sampled in balance (approximately equal generator representation within the generated class) using seed 681; this deliberately differs from the source shard's roughly 1:5 real/fake prevalence. The sampler excludes exact normalized captions that occur across the available split files and hashes normalized sampled image pixels to check exact cross-split duplicates. These safeguards do \emph{not} rule out all near-duplicate or semantically related images; further auditing remains future work. The selected samples and settings are recorded in a local manifest and experiment configuration.
+
+\textbf{Classical baseline:} All images are converted to RGB and resized to 128$\times$128 using bicubic interpolation. For each 8$\times$8 block, we compute the orthonormal 2-D DCT-II of the luminance channel. The 64 pooled means and 64 pooled standard deviations of $\log(1+|DCT|)$, along with five image-intensity statistics, form a 133-dimensional vector. We fit \texttt{StandardScaler} and class-balanced \texttt{LogisticRegression} on \emph{clean training images only}; test settings use the same fixed classifier and a probability threshold of 0.5. This is a simplified DCT-statistics baseline motivated by \citet{pontorno2024dcttraces}, not an exact reproduction of that paper's implementation. JPEG recompression uses 4:4:4 chroma sampling and QFs 95, 75, 50 and 30.
+
+\textbf{Planned learned comparison:} A modest pretrained CNN backbone with a binary classification head, trained and evaluated on the same selected image identities; the model will be chosen and benchmarked at M2. The separately obtained B-Free COCO/Stable Diffusion image archives could later support matched-content external testing, subject to source validation and compute budget.
+
+\section{Proposed Method}
+\label{sec:method}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/project29_pipeline.png}
+\caption{Planned shared input and robustness protocol. Both detectors evaluate the same image identities at the same JPEG quality levels.}
+\label{fig:pipeline}
+\end{figure}
+
+For the classical detector, convert an RGB image to luminance, divide it into 8$\times$8 blocks, compute each block's 2-D DCT, and pool the magnitudes of the resulting frequency coefficients over the full image. Standardize the feature vector using statistics from the training partition only, then fit a logistic-regression classifier. Next, apply identical JPEG recompression to both image classes at each test QF and record accuracy, balanced accuracy, fake-class F1 and ROC-AUC. The learned detector will receive the same standardized images and be evaluated on \emph{the same held-out samples}. As a scoped extension, JPEG augmentations may be added to learned-model training, with a clean-only vs. augmented-training comparison at M3. This extension is a proposed hypothesis, not yet an implemented claim.
+
+\section{Feasibility \& Compute Plan}
+\label{sec:feasibility}
+The course catalog classifies Project 29 as CPU-capable with light GPU requirements. The 133-feature DCT/logistic-regression pilot completed in a Windows Mamba environment with Python 3.11 and NumPy/SciPy/scikit-learn; GPU acceleration was not required for this baseline. Our available local workstation has an AMD Ryzen 9 7900 CPU, 32 GB RAM and an NVIDIA RTX 3060 Ti (8 GB), making a compact pretrained CNN feasible for M2 with a suitably controlled batch size. Exact baseline wall-clock execution time was not logged; no runtime-speed claim is made here. We will measure repeatable per-experiment time and peak GPU memory during M2. Training an image generator or a very large network from scratch is outside the project scope.
+
+\subsection{Minimum Viable Deliverable (MVP)}
+A fully reproducible, non-leaking real-vs-generated dataset split; a working classical DCT detector; a learned detector trained on the same split; and a quantitative table/plot of both methods at clean, JPEG QF 95, 75, 50 and 30. At M1, only the classical pilot is required by the Project 29 catalog; the full comparison is planned for M2.
+
+\subsection{Stretch Goal}
+Compare a learned detector trained without and with JPEG augmentation and, resources permitting, test generalization to one held-out generator/source. No guarantee of improvement is assumed.
+
+\section{Risk Assessment}
+\label{sec:risk}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Dataset rights and provenance:} Defactify's card directs users to contact its authors about usage terms; retain attribution and no redistribution of images. A separate B-Free collection is available only as optional verification, not as an unreported mixture.
+  \item \textbf{Source, format and generator shortcuts:} A detector could learn differences in encoding, dataset origin or generator rather than universal synthetic-image traces. Standardize preprocessing consistently and later test controlled content pairs, per-generator performance and cross-source transfer.
+  \item \textbf{Small-sample variance and leakage:} The M1 test pool contains only 200 selected images, and duplicate captions occur across the full shard files. Exclude exact cross-split caption matches, inspect near duplicates in future, freeze data assignments and avoid tuning based on held-out test results.
+  \item \textbf{JPEG ambiguity:} Measured robustness curves may be non-monotonic, so do not claim uniform performance degradation. Report accuracy, balanced accuracy, ROC-AUC, counts and uncertainties at larger scales.
+  \item \textbf{Compute and dependencies:} Keep DCT baseline CPU-only and use a small pretrained learned model for M2; reduce batch size or freeze the backbone if GPU memory is constrained.
+\end{itemize}
+
+\section{Initial Feasibility Evidence (M1)}
+\label{sec:pilot}
+The pilot script \texttt{src/run\_defactify\_dct\_pilot.py} loaded the three downloaded Parquet shards and trained a classical classifier on 400 selected images. It then evaluated 200 validation and 200 test images, first without additional recompression and then under JPEG QFs 95, 75, 50 and 30. Each evaluation subset contained 100 real and 100 generated images. The following metrics were copied from the completed local run on 31 October 2026, with \texttt{experiment.json} and \texttt{selected\_manifest.csv} produced for reproducibility.
+\begin{table}[ht]
+\centering
+\caption{Measured M1 baseline results, not simulated examples. Each evaluation partition contains 200 images; the classifier remains fixed across QFs.}
+\label{tab:pilot}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Split} & \textbf{JPEG QF} & \textbf{Accuracy (\%)} & \textbf{Balanced Acc. (\%)} & \textbf{ROC-AUC}\\
+\midrule
+Validation & Clean & 69.5 & 69.5 & 0.767\\
+Validation & 95 & 70.5 & 70.5 & 0.764\\
+Validation & 75 & 55.5 & 55.5 & 0.695\\
+Validation & 50 & 53.5 & 53.5 & 0.670\\
+Validation & 30 & 56.5 & 56.5 & 0.633\\
+\midrule
+Test & Clean & 66.0 & 66.0 & 0.760\\
+Test & 95 & 69.5 & 69.5 & 0.746\\
+Test & 75 & 55.5 & 55.5 & 0.678\\
+Test & 50 & 58.5 & 58.5 & 0.675\\
+Test & 30 & 60.5 & 60.5 & 0.644\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.80\linewidth]{figures/m1_robustness_plot.png}
+\caption{Classical baseline accuracy measured on the selected Defactify pilot. The points are recreated from logged terminal metrics. ``Clean'' is tabulated separately and is not assigned an artificial QF.}
+\label{fig:robustness}
+\end{figure}
+\textbf{Interpretation.} Clean held-out test accuracy is 66.0\% (132 of 200 images), and QF 30 accuracy is 60.5\% (121 of 200); ROC-AUC declines from 0.760 to 0.644. The effect is not monotonic: for example, QF 95 test accuracy (69.5\%) exceeds clean (66.0\%), and QF 30 exceeds QF 75. This is a small exploratory sample, not strong evidence of a universal trend. The results motivate larger-sample estimates and a side-by-side comparison with a learned detector at M2. We do not yet claim successful AI-edit detection or robustness across arbitrary image generators and sources.
+
+\section{Team Members and Proposed Roles}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Student A --- Ahmed Mohamed Gamal Eldin Labeeb Elkaisony (2501885):} public data, image-source licenses and dataset manifest.
+  \item \textbf{Student B --- Mostafa Mohamed Mohamed Hegazy Mohamed (2501908):} DCT frequency-statistics detector, method selection and subsequent learned-detector development.
+  \item \textbf{Student C --- Omar Abd El-Rahman Mohamed Taman (2501878):} JPEG-QF experimental protocol, evaluation metrics, graphs and report integration.
+\end{itemize}
+The roles above are a proposal for team confirmation, not verified contributions. All three members will review the literature and jointly validate experiments.
+
+\section{Work Breakdown}
+\label{sec:workbreakdown}
+\begin{table}[ht]
+\centering
+\caption{Proposed team tasks for Project 29; confirm assignments before submission.}
+\label{tab:tasks}
+\small
+\begin{tabular}{@{}p{0.12\linewidth}p{0.25\linewidth}p{0.25\linewidth}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Milestone} & \textbf{Student A: Data/Baseline} & \textbf{Student B: Method} & \textbf{Student C: Evaluation}\\
+\midrule
+M1 (Wk 3) & Verify source rights, assemble balanced subset, source manifest & Implement/test DCT classical detector; survey learned methods & Define QF protocol; calculate first baseline metrics; integrate proposal\\
+M2 (Wk 6) & Complete classical QF accuracy baseline & Train first small learned detector checkpoint & Produce side-by-side accuracy-vs-QF table/plot\\
+M3 (Wk 9) & Finalize source quality controls and dataset table & Final detector and JPEG-augmentation ablation & Complete robustness curves, limitations, repo and live demo\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Required M1 verification before submission:} assign names; verify data rights and actually accessible images; execute DCT baseline on the declared subset and report genuine numbers; confirm environment versions and team roles; check the instructor's actual submission date and milestone number.
+
+\noindent\textbf{Project repository:} \href{https://github.com/Typhoon2914/E29-Compression-Robust-AI-Image-Detection}{GitHub: E29 project (private)}; the instructor must be granted access.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
