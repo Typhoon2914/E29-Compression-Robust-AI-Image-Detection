@@ -86,21 +86,26 @@ The five generator categories are Stable Diffusion 2.1, SDXL, Stable Diffusion 3
 \centering
 \begin{tikzpicture}[
   font=\small,
-  box/.style={draw=blue!45!black,fill=blue!5,rounded corners=3pt,align=center,minimum height=8mm,text width=40mm},
-  link/.style={-{Latex[length=2.4mm]},thick,draw=blue!60!black}
+  box/.style={draw=blue!55!black,fill=blue!5,rounded corners=3pt,
+    align=center,inner sep=5pt,minimum height=11mm},
+  main/.style={box,text width=65mm},
+  method/.style={box,text width=43mm,minimum height=14mm},
+  link/.style={-{Latex[length=2.3mm]},thick,draw=blue!65!black}
 ]
-\node[box] (input) at (0,0) {Real and AI-generated images};
-\node[box] (jpeg) at (0,-1.05) {Shared resize and JPEG quality factors};
-\node[box,text width=31mm] (dct) at (-2.15,-2.25) {DCT statistics + logistic regression (M1)};
-\node[box,text width=31mm] (cnn) at (2.15,-2.25) {Learned CNN detector (M2)};
-\node[box] (metrics) at (0,-3.55) {Accuracy, ROC-AUC and robustness comparison};
-\draw[link] (input)--(jpeg);
-\draw[link] (jpeg.south) -- ++(0,-0.12) -| (dct.north);
-\draw[link] (jpeg.south) -- ++(0,-0.12) -| (cnn.north);
-\draw[link] (dct.south) |- (metrics.west);
-\draw[link] (cnn.south) |- (metrics.east);
+\node[main] (input) at (0,0) {Real and AI-generated images};
+\node[main] (preprocess) at (0,-1.55) {Shared preprocessing and JPEG conditions\\Clean, QF 95, 75, 50, 30};
+\node[method] (dct) at (-3.2,-3.4) {DCT statistics\\+ logistic regression\\\textbf{Implemented (M1)}};
+\node[method] (cnn) at (3.2,-3.4) {Learned CNN detector\\\textbf{Planned (M2)}};
+\node[box,text width=82mm] (compare) at (0,-5.5) {Compare accuracy, ROC-AUC and JPEG robustness};
+\draw[link] (input.south) -- (preprocess.north);
+\coordinate (fork) at (0,-2.53);
+\draw[thick,draw=blue!65!black] (preprocess.south) -- (fork);
+\draw[link] (fork) -| (dct.north);
+\draw[link] (fork) -| (cnn.north);
+\draw[link] (dct.south) -- ++(0,-0.52) -| ([xshift=-23mm]compare.north);
+\draw[link] (cnn.south) -- ++(0,-0.52) -| ([xshift=23mm]compare.north);
 \end{tikzpicture}
-\caption{Shared input and JPEG evaluation protocol. The DCT detector has been implemented for M1; the learned detector is planned for M2.}
+\caption{Shared JPEG evaluation protocol. Only the classical DCT detector is implemented at M1; the learned CNN is planned for M2.}
 \label{fig:pipeline}
 \end{figure}
 
