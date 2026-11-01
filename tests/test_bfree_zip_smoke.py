@@ -111,3 +111,5 @@ class TestBFreeZipSmoke(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+# CI verification branch: validates synthetic ZIP handling with disjoint source IDs.
