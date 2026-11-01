@@ -1,0 +1,40 @@
+name: Test B-Free ZIP training pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/test-bfree-training.yml"
+      - "src/run_bfree_dct_zip.py"
+      - "src/run_defactify_dct_pilot.py"
+      - "tests/test_bfree_zip_smoke.py"
+      - "requirements.txt"
+  pull_request:
+    paths:
+      - ".github/workflows/test-bfree-training.yml"
+      - "src/run_bfree_dct_zip.py"
+      - "src/run_defactify_dct_pilot.py"
+      - "tests/test_bfree_zip_smoke.py"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check Python syntax
+        run: python -m compileall -q src/run_bfree_dct_zip.py src/run_defactify_dct_pilot.py tests/test_bfree_zip_smoke.py
+      - name: Synthetic paired-ZIP validation and held-out test
+        run: python -m unittest discover -s tests -p 'test_bfree_zip_smoke.py' -v
