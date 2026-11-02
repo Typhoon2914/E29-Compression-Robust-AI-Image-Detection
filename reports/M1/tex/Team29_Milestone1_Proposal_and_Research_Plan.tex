@@ -17,13 +17,12 @@
 \usepackage{xcolor}
 \setlength{\emergencystretch}{3em}
 
-\title{\LARGE Project Proposal \& Literature Review\\[4pt]
+\title{\LARGE Project Proposal \& Research Plan\\[4pt]
 \large Compression-Robust Detection of AI-Generated/Edited Images}
 \author{Ahmed Mohamed Gamal Eldin Labeeb Elkaisony (2501885)\\Mostafa Mohamed Mohamed Hegazy Mohamed (2501908)\\Omar Abd El-Rahman Mohamed Taman (2501878)}
 \date{Milestone 1 --- 31 October 2026\\ CSE 681 --- Advanced Digital Image and Video Processing}
 \begin{document}
 \maketitle
-\noindent\textbf{Project status:} We have completed a small DCT-based pilot on Defactify. This report presents its results and our plan for M2 and M3. Dataset usage terms and team assignments still need confirmation.\par\medskip
 
 \begin{abstract}
 JPEG recompression can change the subtle image traces used to distinguish generated images from photographs. We will compare a classical detector based on 8$\times$8 discrete cosine transform (DCT) statistics with a small learned image classifier at several JPEG quality factors (QFs). For M1, we implemented a reproducible classical pilot using 400 training, 200 validation and 200 held-out test images selected from the Defactify dataset. The classical model achieved 66.0\% clean test accuracy and 0.760 ROC-AUC; after JPEG recompression at QF 30 these became 60.5\% and 0.644, respectively. The pilot demonstrates feasibility but is too small to establish general detector robustness. The neural detector, larger-sample tests and training with JPEG augmentation are planned for M2/M3.
@@ -119,16 +118,16 @@ The course catalog classifies Project 29 as CPU-capable with light GPU requireme
 Our minimum deliverable is a documented real/generated split with leakage checks, a working DCT detector and a learned detector trained on that split, and a table or plot comparing them without additional recompression and at JPEG QFs 95, 75, 50 and 30. At M1, only the classical pilot is required by the Project 29 catalog; the full comparison is planned for M2.
 
 \subsection{Stretch Goal}
-Compare a learned detector trained without and with JPEG augmentation and, resources permitting, test generalization to one held-out generator/source. We will report the outcome even if augmentation does not improve performance.
+Our stretch goal is to compare learned detectors trained with and without JPEG augmentation and, resources permitting, evaluate generalization to a held-out generator or source. We will report the outcome even if augmentation does not improve performance.
 
 \section{Risk Assessment}
 \label{sec:risk}
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Dataset rights and provenance:} Defactify's card directs users to contact its authors about usage terms; retain attribution and no redistribution of images. A separate B-Free collection is available only as optional verification, not as an unreported mixture.
-  \item \textbf{Source, format and generator shortcuts:} A detector could learn differences in encoding, dataset origin or generator rather than universal synthetic-image traces. Standardize preprocessing consistently and later test controlled content pairs, per-generator performance and cross-source transfer.
-  \item \textbf{Small-sample variance and leakage:} The M1 test pool contains only 200 selected images, and duplicate captions occur across the full shard files. Exclude exact cross-split caption matches, inspect near duplicates in future, freeze data assignments and avoid tuning based on held-out test results.
-  \item \textbf{JPEG ambiguity:} Measured robustness curves may be non-monotonic, so do not claim uniform performance degradation. Report accuracy, balanced accuracy, ROC-AUC, counts and uncertainties at larger scales.
-  \item \textbf{Compute and dependencies:} Keep DCT baseline CPU-only and use a small pretrained learned model for M2; reduce batch size or freeze the backbone if GPU memory is constrained.
+  \item \textbf{Dataset rights and provenance:} Defactify's usage terms require clarification with its authors. We retain source attribution and do not redistribute raw images. The optional B-Free collection would be evaluated separately from Defactify.
+  \item \textbf{Source, format and generator shortcuts:} A detector could learn differences in encoding, dataset origin or generator rather than universal synthetic-image traces. We use consistent preprocessing and plan to evaluate controlled content pairs, per-generator performance and transfer across sources.
+  \item \textbf{Small-sample variance and leakage:} The M1 test pool contains only 200 selected images, and duplicate captions occur across the full shard files. The sampler excludes exact cross-split caption matches. Further controls will include near-duplicate inspection and fixed data assignments; model selection will use validation data rather than the held-out test set.
+  \item \textbf{JPEG ambiguity:} Robustness curves may be non-monotonic, as our pilot results show. Larger evaluations will report accuracy, balanced accuracy, ROC-AUC, sample counts and uncertainty estimates.
+  \item \textbf{Compute and dependencies:} The DCT baseline runs on the CPU. For M2, we plan to use a small pretrained model, with a smaller batch size or frozen backbone if GPU memory is limited.
 \end{itemize}
 
 \section{Initial Feasibility Evidence (M1)}
@@ -190,13 +189,13 @@ Test & 30 & 60.5 & 60.5 & 0.644\\
   \item \textbf{Student B --- Mostafa Mohamed Mohamed Hegazy Mohamed (2501908):} DCT frequency-statistics detector, method selection and subsequent learned-detector development.
   \item \textbf{Student C --- Omar Abd El-Rahman Mohamed Taman (2501878):} JPEG-QF experimental protocol, evaluation metrics, graphs and report integration.
 \end{itemize}
-These assignments still need team confirmation and describe planned responsibilities rather than completed contributions. All three members will review the literature and jointly validate experiments.
+The roles define the division of responsibility across the three milestones. All three members share responsibility for the literature review, experiment validation and report preparation.
 
 \section{Work Breakdown}
 \label{sec:workbreakdown}
 \begin{table}[ht]
 \centering
-\caption{Proposed team tasks for Project 29; confirm assignments before submission.}
+\caption{Planned responsibilities across the three project milestones.}
 \label{tab:tasks}
 \small
 \begin{tabular}{@{}p{0.12\linewidth}p{0.25\linewidth}p{0.25\linewidth}p{0.25\linewidth}@{}}
@@ -210,11 +209,9 @@ M3 (Wk 9) & Finalize source quality controls and dataset table & Final detector 
 \end{tabular}
 \end{table}
 
-\noindent\textbf{Before submission:} Confirm dataset usage rights, environment versions, team assignments and the submission date. Check the reported pilot metrics against the local experiment files.
+\noindent\textbf{Project repository:} \href{https://github.com/Typhoon2914/E29-Compression-Robust-AI-Image-Detection}{E29-Compression-Robust-AI-Image-Detection}.
 
-\noindent\textbf{Project repository:} \href{https://github.com/Typhoon2914/E29-Compression-Robust-AI-Image-Detection}{GitHub: E29 project (private)}; the instructor must be granted access.
-
-\noindent\textbf{AI-tool disclosure:} An AI assistant helped revise the wording of this report. The reported numerical results were retained from the existing draft; this editing pass did not rerun the experiments.
+\noindent\textbf{AI-tool disclosure:} An AI assistant was used for language editing. Numerical results were carried over from the reported pilot run; no experiments were performed as part of the language-editing process.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
