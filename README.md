@@ -30,4 +30,13 @@ The files are local only and ignored by Git. Check the dataset's author-stated l
 - Do not put raw images, dataset archives, checkpoints, private data, or unverified experimental results in Git.
 
 ## Status
-Repository initialized. **Real-data DCT pilot and downloaded dataset have not yet been verified.**
+**M1 real-data pilot verified:** locally executed Defactify 400-train/200-validation/200-test DCT model (seed 681), measured across clean and JPEG QF 95/75/50/30, with reproducibility checks. The M1 proposal and formal requirement-by-requirement audit are under `reports/M1/`; the updated report includes conservative estimated training times, but the team's exact environment lock, dataset usage rights, individual contributions, and private-repository instructor access still need confirmation. **M2 experiments are isolated on `research/m2-experiments`; no new B-Free or CNN accuracy is claimed without local measured outputs.**
+
+
+## M1 reporting and environment checks
+
+- [M1 rubric coverage and unresolved submission gates](reports/M1/M1_REQUIREMENTS_AUDIT.md)
+- [M1 LaTeX source and compile instructions](reports/M1/tex/README.md)
+- [M2 experiment branch execution](docs/M2_BRANCH_EXECUTION.md)
+
+The current requirements file contains compatibility ranges rather than a lock of the actual experiment machine. In the local \`e29\` environment, run \`python -m pip freeze > reports/M1/environment_m1.lock.txt\`, inspect/sanitize and commit that lock file on the research branch before describing the environment as version-locked. Do not commit dataset files or model checkpoints.
