@@ -299,7 +299,7 @@ def run_e1(cache, args):
     full, y, ids = cache.matrix("train")
     x = select_features(full, "f0")
     # Same predeclared source subset for all CV candidates.
-    cv_ids = set(cache.splits["train"][:args.cv_pairs])
+    cv_ids = set(np.random.default_rng(args.seed + 101).choice(cache.splits["train"], size=args.cv_pairs, replace=False).tolist())
     chosen = np.array([source in cv_ids for source in ids])
     cv_x, cv_y, cv_groups = x[chosen], y[chosen], ids[chosen]
     if len(set(cv_groups)) < 3:
