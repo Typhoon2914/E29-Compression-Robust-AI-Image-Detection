@@ -57,8 +57,8 @@ These references motivate both the learned detector and our controlled robustnes
 \section{Dataset \& Baseline Plan}
 \label{sec:data}
 \textbf{Main data source:} The Defactify Image Dataset
-(\href{https://huggingface.co/datasets/Rajarshi-Roy-research/Defactify_Image_Dataset}{public dataset card})
-contains real photos and images from five generative models. The published data has separate training, validation and test Parquet shards. Our M1 pilot uses \emph{only the first shard of each published split}, not the full 96,000-image dataset. The dataset card requests contacting the authors concerning licensing; we therefore do not redistribute any raw images and will document permission/usage terms before further release.
+(\href{https://huggingface.co/datasets/Rajarshi-Roy-research/Defactify_Image_Dataset}{public dataset card}; \citealp{roy2026defactify})
+contains real photos and images from five generative models. The published data has separate training, validation and test Parquet shards. Our M1 pilot uses \emph{only the first shard of each published split}, not the full 96,000-image dataset. The reviewed dataset card did not establish a clear redistribution license, and a public licensing clarification request remained unresolved. We retain attribution, keep raw images local and seek explicit rights clarification before any redistribution; permission is \emph{not} asserted here.
 \begin{table}[ht]
 \centering
 \caption{Available local Defactify shards and sampled M1 pilot; counts in each cell are real/generated.}
@@ -113,7 +113,25 @@ For the classical detector, convert an RGB image to luminance, divide it into 8$
 
 \section{Feasibility \& Compute Plan}
 \label{sec:feasibility}
-The course catalog classifies Project 29 as CPU-capable with light GPU requirements. The 133-feature DCT/logistic-regression pilot completed in a Windows Mamba environment with Python 3.11 and NumPy/SciPy/scikit-learn; GPU acceleration was not required for this baseline. Our available local workstation has an AMD Ryzen 9 7900 CPU, 32 GB RAM and an NVIDIA RTX 3060 Ti (8 GB), making a compact pretrained CNN feasible for M2 with a suitably controlled batch size. Exact baseline wall-clock execution time was not logged; no runtime-speed claim is made here. We will measure repeatable per-experiment time and peak GPU memory during M2. Training an image generator or a very large network from scratch is outside the project scope.
+The course catalog classifies Project 29 as CPU-OK/GPU-light. The 133-feature DCT/logistic-regression pilot ran in a Windows Mamba environment with Python 3.11 and NumPy/SciPy/scikit-learn, without GPU acceleration. Our workstation has an AMD Ryzen 9 7900 CPU, 32 GB RAM and an NVIDIA RTX 3060 Ti with 8 GB VRAM. We will subsample data and use a pretrained lightweight CNN rather than train a large model from scratch. The proposed four-epoch CNN experiment uses approximately 2,000 paired source images (4,000 classification images), 224$\times$224 crops or resizes, and batch size 8--16. At batch size 16 this is 250 minibatches per epoch; 8 GB VRAM is managed by reducing batch size or freezing most backbone parameters.
+
+\begin{table}[ht]
+\centering
+\caption{Planning compute budget per experiment on our workstation. These are conservative \emph{estimates}, not benchmarked wall-clock results; image decoding and disk throughput may dominate.}
+\label{tab:compute}
+\small
+\begin{tabular}{@{}p{0.43\linewidth}p{0.17\linewidth}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Planned experiment} & \textbf{Hardware} & \textbf{Budget per run}\\
+\midrule
+M1 DCT pilot: 400 train, 200 validation, 200 test images, five conditions & CPU, 32 GB RAM & 5--30 min \\
+M2 larger DCT baseline: 2k--10k training images and JPEG evaluations & CPU, 32 GB RAM & 10--90 min \\
+M2 pretrained CNN: head-only, 4 epochs on 4k images & RTX 3060 Ti, 8 GB VRAM & 30--180 min \\
+M3 CNN fine-tuning/JPEG augmentation: 4 epochs on the same subset & RTX 3060 Ti, 8 GB VRAM & 45--240 min \\
+\bottomrule
+\end{tabular}
+\end{table}
+These ranges are planning allowances, not measurements: the classical pilot's exact end-to-end time was not logged for M1, and CNN speed depends on data loading, architecture and available GPU memory. We will time a short CNN training run, record the actual seconds per epoch and peak allocated VRAM, and revise the budget at M2. Even the conservative plan requires hours per run, not multi-GPU training, and fits a nine-week schedule when experiments are limited to targeted comparisons.
 
 \subsection{Minimum Viable Deliverable (MVP)}
 A fully reproducible, non-leaking real-vs-generated dataset split; a working classical DCT detector; a learned detector trained on the same split; and a quantitative table/plot of both methods at clean, JPEG QF 95, 75, 50 and 30. At M1, only the classical pilot is required by the Project 29 catalog; the full comparison is planned for M2.
@@ -213,6 +231,8 @@ M3 (Wk 9) & Finalize source quality controls and dataset table & Final detector 
 \noindent\textbf{Required M1 verification before submission:} assign names; verify data rights and actually accessible images; execute DCT baseline on the declared subset and report genuine numbers; confirm environment versions and team roles; check the instructor's actual submission date and milestone number.
 
 \noindent\textbf{Project repository:} \href{https://github.com/Typhoon2914/E29-Compression-Robust-AI-Image-Detection}{GitHub: E29 project (private)}; the instructor must be granted access.
+
+\noindent\textbf{AI-tool usage disclosure:} Generative-AI assistance was used for code scaffolding, debugging and editorial/LaTeX preparation. Reported measurements come from local executions of project scripts; interpretation, verification and submission responsibility remain with the team. No generated or simulated measurements are presented as experimental results.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
