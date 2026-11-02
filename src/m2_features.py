@@ -37,7 +37,7 @@ def extended_dct_features(rgb):
     middle = (radial >= 4) & (radial <= 7)
     high = radial >= 8
     masks = (low, middle, high)
-    energies = [np.mean(np.square(magnitude[:, mask])) for mask in masks]
+    energies = [np.mean(np.square(magnitude[:, mask]).sum(axis=1)) for mask in masks]
     total = float(sum(energies)) + 1e-12
     band_features = []
     for mask, energy in zip(masks, energies):
