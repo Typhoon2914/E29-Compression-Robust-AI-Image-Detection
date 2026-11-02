@@ -142,7 +142,7 @@ Compare a learned detector trained without and with JPEG augmentation and, resou
 \section{Risk Assessment}
 \label{sec:risk}
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Dataset rights and provenance:} Defactify's card directs users to contact its authors about usage terms; retain attribution and no redistribution of images. A separate B-Free collection is available only as optional verification, not as an unreported mixture.
+  \item \textbf{Dataset rights and provenance:} Defactify's public card did not establish a clear redistribution license; retain attribution, request clarification, and do not redistribute source images. A separate B-Free collection is available only as optional verification, not as an unreported mixture.
   \item \textbf{Source, format and generator shortcuts:} A detector could learn differences in encoding, dataset origin or generator rather than universal synthetic-image traces. Standardize preprocessing consistently and later test controlled content pairs, per-generator performance and cross-source transfer.
   \item \textbf{Small-sample variance and leakage:} The M1 test pool contains only 200 selected images, and duplicate captions occur across the full shard files. Exclude exact cross-split caption matches, inspect near duplicates in future, freeze data assignments and avoid tuning based on held-out test results.
   \item \textbf{JPEG ambiguity:} Measured robustness curves may be non-monotonic, so do not claim uniform performance degradation. Report accuracy, balanced accuracy, ROC-AUC, counts and uncertainties at larger scales.
