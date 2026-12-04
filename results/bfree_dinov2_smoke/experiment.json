@@ -1,0 +1,39 @@
+{
+  "dataset": "B-Free COCO real / SD2.1 selfconditioned",
+  "architecture": "Meta DINOv2-Small ViT-S/14, CLS linear binary head",
+  "hub_repository": "facebookresearch/dinov2",
+  "hub_model": "dinov2_vits14",
+  "backbone_pretraining": "self-supervised DINOv2; binary fine-tuning supervised",
+  "image_size": 224,
+  "batch_size": 4,
+  "epochs": 2,
+  "backbone_learning_rate": 2e-05,
+  "head_learning_rate": 0.0002,
+  "weight_decay": 0.01,
+  "unfreeze_last": 0,
+  "jpeg_augmentation": false,
+  "jpeg_quality_factors": [
+    95,
+    75,
+    50,
+    30
+  ],
+  "seed": 681,
+  "paired_source_ids": {
+    "train": 100,
+    "validation": 50,
+    "test": 50
+  },
+  "fitting_source_pairs": 80,
+  "epoch_selection_source_pairs": 20,
+  "epoch_selection_method": "training-derived held-out pairs, clean ROC-AUC",
+  "evaluation_prediction_file": "predictions.csv",
+  "test_evaluated": false,
+  "device": "cuda",
+  "pytorch_version": "2.11.0+cu128",
+  "trainable_parameters": 770,
+  "best_selection_auc": 0.5275,
+  "checkpoint": "dinov2_small_best.pt",
+  "elapsed_seconds": 16.36,
+  "limitations": "DINOv2 is not an AI-forensics-specific backbone; no guaranteed accuracy advantage."
+}

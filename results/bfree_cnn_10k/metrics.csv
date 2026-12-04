@@ -1,0 +1,6 @@
+split,qf,accuracy,balanced_accuracy,roc_auc
+validation,clean,0.72,0.72,0.7998062500000002
+validation,95,0.69875,0.69875,0.78099375
+validation,75,0.61625,0.61625,0.67945625
+validation,50,0.57375,0.57375,0.6458875000000001
+validation,30,0.53125,0.53125,0.61656875

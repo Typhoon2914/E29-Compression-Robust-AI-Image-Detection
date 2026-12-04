@@ -21,7 +21,7 @@ __pycache__/
 *.safetensors
 *.joblib
 *.pkl
-/results/
+
 /checkpoints/
 /models/
 
