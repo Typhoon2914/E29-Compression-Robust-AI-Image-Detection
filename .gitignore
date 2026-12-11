@@ -13,8 +13,8 @@ __pycache__/
 /raw_data/
 
 # Allow B-Free source manifests, but never track extracted image folders
-/DataSet/*/
-
+/DataSet/*
+results.zip
 
 
 # Hugging Face datasets and cached binary data
