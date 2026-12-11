@@ -11,22 +11,11 @@ __pycache__/
 /data/
 /downloads/
 /raw_data/
-*.zip
-*.7z
-*.tar
-*.tar.gz
-*.pth
-*.pt
-*.ckpt
-*.safetensors
-*.joblib
-*.pkl
-
-/checkpoints/
-/models/
 
 # Allow B-Free source manifests, but never track extracted image folders
 /DataSet/*/
+
+
 
 # Hugging Face datasets and cached binary data
 *.parquet
