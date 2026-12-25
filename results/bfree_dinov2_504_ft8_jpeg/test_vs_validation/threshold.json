@@ -1,0 +1,13 @@
+{
+  "single_threshold": 0.8899765312671661,
+  "per_quality_thresholds": {
+    "clean": 0.8897331953048706,
+    "95": 0.9442687630653381,
+    "75": 0.890671581029892,
+    "50": 0.7939774096012115,
+    "30": 0.7124526798725128
+  },
+  "chosen_on": "validation",
+  "rule": "highest mean accuracy",
+  "default": 0.5
+}
