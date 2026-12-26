@@ -6,6 +6,8 @@ A study of how JPEG recompression affects the ability to distinguish real photog
 
 The M2 development experiments and M3 held-out evaluation are integrated into the `main` branch.
 
+The Markdown files in `docs/` document historical development stages and should not be used as references for the current project status.
+
 ## Final results
 
 Accuracy (%) on **400 held-out source pairs (800 images per condition)**. All detectors use the same test source IDs, JPEG conditions, and classification threshold of 0.5.
