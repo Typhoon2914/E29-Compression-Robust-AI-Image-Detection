@@ -1,0 +1,22 @@
+{
+  "model_path": "dct_logreg.joblib",
+  "model_type": "StandardScaler + LogisticRegression",
+  "train_split": "train",
+  "train_image_count": 400,
+  "n_features": 133,
+  "preprocessing": {
+    "resize": [
+      128,
+      128
+    ],
+    "resize_method": "PIL BICUBIC",
+    "color_channel": "Pillow YCbCr / Y",
+    "block_size": 8,
+    "transform": "orthonormal DCT-II",
+    "features": "mean and std of log1p(abs(DCT)) at 64 frequencies plus 5 Y statistics",
+    "jpeg_test_subsampling": "4:4:4"
+  },
+  "seed": 681,
+  "dataset": "Defactify, first training Parquet shard",
+  "note": "Trained on clean images only; original test images are not used for fitting."
+}

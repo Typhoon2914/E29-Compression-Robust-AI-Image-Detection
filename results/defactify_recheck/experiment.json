@@ -1,0 +1,35 @@
+{
+  "dataset": "Rajarshi-Roy-research/Defactify_Image_Dataset",
+  "shards": {
+    "train": "DataSet\\Defactify\\train-00000-of-00007.parquet",
+    "validation": "DataSet\\Defactify\\validation-00000-of-00002.parquet",
+    "test": "DataSet\\Defactify\\test-00000-of-00008.parquet"
+  },
+  "seed": 681,
+  "image_size": 128,
+  "per_class_counts": {
+    "train": 200,
+    "validation": 100,
+    "test": 100
+  },
+  "jpeg_quality_factors": [
+    95,
+    75,
+    50,
+    30
+  ],
+  "jpeg_chroma_subsampling": "4:4:4",
+  "cross_split_caption_excluded_rows": {
+    "train": 0,
+    "validation": 20,
+    "test": 45
+  },
+  "features": "8x8 luminance DCT-II, 64 means + 64 stds of log(1+|coeff|), 5 intensity statistics",
+  "classifier": "StandardScaler + LogisticRegression, threshold=0.5",
+  "limitations": [
+    "Single Parquet shard from each official split; not full dataset.",
+    "Exact caption cross-split matches removed; near-duplicate scan not exhaustive.",
+    "DCT computed on decoded/resized pixels, not quantized JPEG bitstream coefficients.",
+    "Possible generator or source-domain biases must be investigated."
+  ]
+}

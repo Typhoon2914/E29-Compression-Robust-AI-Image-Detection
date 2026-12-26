@@ -1,0 +1,2 @@
+epoch,train_loss,selection_accuracy,selection_balanced_accuracy,selection_roc_auc
+1,1.6667750268243253,0.5,0.5,0.625

@@ -1,0 +1,63 @@
+{
+  "dataset": "B-Free real COCO 512 and SD2.1 self-conditioned, GRIP-UNINA",
+  "dataset_url": "https://grip-unina.github.io/B-Free/",
+  "zip_files": [
+    {
+      "name": "COCO_real_512.zip",
+      "bytes": 22039405628,
+      "published_md5": "41741e8e81e61455d01455452fcf15ae"
+    },
+    {
+      "name": "SD2.1_selfconditioned.zip",
+      "bytes": 21790428366,
+      "published_md5": "a96855ced782ce09b6139ba68af94dd0"
+    }
+  ],
+  "manifest_files": [
+    "train_list.csv",
+    "valid_list.csv"
+  ],
+  "seed": 681,
+  "sample_pairs": {
+    "train": 10000,
+    "validation": 400,
+    "test": 400
+  },
+  "image_size": 512,
+  "n_features": 133,
+  "feature_protocol": "8x8 luminance DCT; 64 means + 64 stds + 5 intensity statistics",
+  "training": "JPEG-augmented features; StandardScaler + class-balanced LogisticRegression",
+  "jpeg_augmentation": true,
+  "jpeg_augmentation_mode": "all",
+  "jpeg_augmentation_quality_factors": [
+    "clean",
+    95,
+    75,
+    50,
+    30
+  ],
+  "jpeg_augmentation_sampling": "All clean and compressed views per image",
+  "training_feature_vectors": 100000,
+  "training_conditions_counts": {
+    "clean": 20000,
+    "95": 20000,
+    "75": 20000,
+    "50": 20000,
+    "30": 20000
+  },
+  "jpeg_quality_factors": [
+    95,
+    75,
+    50,
+    30
+  ],
+  "jpeg_subsampling": "4:4:4",
+  "test_evaluated": false,
+  "elapsed_seconds": 1205.75,
+  "limitations": [
+    "Same source pairs as clean-only baseline but augmented training has multiple image views.",
+    "DCT is extracted from decoded pixels, not directly from JPEG bitstreams.",
+    "File-format and processing shortcuts may remain; no cross-generator evaluation.",
+    "Sealed test must not be evaluated during model selection."
+  ]
+}

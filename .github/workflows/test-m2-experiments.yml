@@ -1,0 +1,47 @@
+name: M2 controlled experiment tests
+
+on:
+  push:
+    branches:
+      - "research/m2-experiments"
+    paths:
+      - ".github/workflows/test-m2-experiments.yml"
+      - "src/m2_*.py"
+      - "src/run_bfree_dct_zip.py"
+      - "src/train_bfree_cnn_zip.py"
+      - "src/run_defactify_dct_pilot.py"
+      - "tests/test_m2_experiments.py"
+      - "tests/test_bfree_zip_smoke.py"
+      - "requirements.txt"
+  pull_request:
+    paths:
+      - ".github/workflows/test-m2-experiments.yml"
+      - "src/m2_*.py"
+      - "src/run_bfree_dct_zip.py"
+      - "src/run_defactify_dct_pilot.py"
+      - "tests/test_m2_experiments.py"
+      - "tests/test_bfree_zip_smoke.py"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-tests:
+    name: Test E0-E3 without private datasets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install requirements
+        run: python -m pip install -r requirements.txt
+      - name: Check syntax
+        run: python -m compileall -q src/m2_features.py src/m2_classical_experiments.py src/train_bfree_cnn_zip.py tests/test_m2_experiments.py
+      - name: Run grouped source-ID and classical experiment tests
+        run: python -m unittest discover -s tests -p 'test_m2_experiments.py' -v

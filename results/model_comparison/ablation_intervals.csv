@@ -1,0 +1,43 @@
+question,before,after,qf,pairs,accuracy_before,accuracy_after,change,ci_low,ci_high
+"JPEG augmentation, DINOv2 504 crop, 4 blocks",bfree_dinov2_504_ft4,bfree_dinov2_504_ft4_jpeg,clean,400,0.95125,0.9400000000000001,-0.01125,-0.02875,0.00625
+"JPEG augmentation, DINOv2 504 crop, 4 blocks",bfree_dinov2_504_ft4,bfree_dinov2_504_ft4_jpeg,95,400,0.93875,0.9349999999999999,-0.00375,-0.0225,0.01375
+"JPEG augmentation, DINOv2 504 crop, 4 blocks",bfree_dinov2_504_ft4,bfree_dinov2_504_ft4_jpeg,75,400,0.9,0.93125,0.03125,0.01,0.05375
+"JPEG augmentation, DINOv2 504 crop, 4 blocks",bfree_dinov2_504_ft4,bfree_dinov2_504_ft4_jpeg,50,400,0.8525,0.9137500000000001,0.06125,0.03875,0.08625
+"JPEG augmentation, DINOv2 504 crop, 4 blocks",bfree_dinov2_504_ft4,bfree_dinov2_504_ft4_jpeg,30,400,0.765,0.87625,0.11125,0.085,0.1375
+"JPEG augmentation, DINOv2 504 crop, 4 blocks",bfree_dinov2_504_ft4,bfree_dinov2_504_ft4_jpeg,mean_of_5,400,0.8815,0.9192499999999999,0.03775,0.021750000000000002,0.0545
+"JPEG augmentation, DINOv2 224 resize, 4 blocks",bfree_dinov2_ft4,bfree_dinov2_ft4_jpeg,clean,400,0.81375,0.80125,-0.0125,-0.035,0.00878124999999983
+"JPEG augmentation, DINOv2 224 resize, 4 blocks",bfree_dinov2_ft4,bfree_dinov2_ft4_jpeg,95,400,0.79375,0.80375,0.01,-0.015,0.03375
+"JPEG augmentation, DINOv2 224 resize, 4 blocks",bfree_dinov2_ft4,bfree_dinov2_ft4_jpeg,75,400,0.74,0.7737499999999999,0.03375,0.008718750000000003,0.05878124999999983
+"JPEG augmentation, DINOv2 224 resize, 4 blocks",bfree_dinov2_ft4,bfree_dinov2_ft4_jpeg,50,400,0.68375,0.735,0.05125,0.02375,0.08125
+"JPEG augmentation, DINOv2 224 resize, 4 blocks",bfree_dinov2_ft4,bfree_dinov2_ft4_jpeg,30,400,0.66125,0.6900000000000001,0.02875,0.0,0.05875
+"JPEG augmentation, DINOv2 224 resize, 4 blocks",bfree_dinov2_ft4,bfree_dinov2_ft4_jpeg,mean_of_5,400,0.7384999999999999,0.7607499999999999,0.022250000000000002,0.0064937499999999995,0.03875
+"JPEG augmentation, MobileNetV3 224, 8 blocks",bfree_cnn_10k_ft8,bfree_cnn_10k_ft8_jpeg,clean,400,0.76,0.72875,-0.03125,-0.055,-0.00875
+"JPEG augmentation, MobileNetV3 224, 8 blocks",bfree_cnn_10k_ft8,bfree_cnn_10k_ft8_jpeg,95,400,0.7425,0.7300000000000001,-0.0125,-0.0375,0.01125
+"JPEG augmentation, MobileNetV3 224, 8 blocks",bfree_cnn_10k_ft8,bfree_cnn_10k_ft8_jpeg,75,400,0.67625,0.7025,0.02625,0.0,0.05375
+"JPEG augmentation, MobileNetV3 224, 8 blocks",bfree_cnn_10k_ft8,bfree_cnn_10k_ft8_jpeg,50,400,0.62375,0.6875,0.06375,0.035,0.0925
+"JPEG augmentation, MobileNetV3 224, 8 blocks",bfree_cnn_10k_ft8,bfree_cnn_10k_ft8_jpeg,30,400,0.5775,0.6825,0.105,0.07625,0.1325
+"JPEG augmentation, MobileNetV3 224, 8 blocks",bfree_cnn_10k_ft8,bfree_cnn_10k_ft8_jpeg,mean_of_5,400,0.676,0.70625,0.030250000000000003,0.014000000000000002,0.04575
+"Input: 224 resize to 504 crop, no JPEG aug.",bfree_dinov2_ft4,bfree_dinov2_504_ft4,clean,400,0.81375,0.9512499999999999,0.1375,0.11,0.16375
+"Input: 224 resize to 504 crop, no JPEG aug.",bfree_dinov2_ft4,bfree_dinov2_504_ft4,95,400,0.79375,0.93875,0.145,0.11746875,0.17125
+"Input: 224 resize to 504 crop, no JPEG aug.",bfree_dinov2_ft4,bfree_dinov2_504_ft4,75,400,0.74,0.9,0.16,0.12875,0.19
+"Input: 224 resize to 504 crop, no JPEG aug.",bfree_dinov2_ft4,bfree_dinov2_504_ft4,50,400,0.68375,0.8525,0.16875,0.13875,0.20125
+"Input: 224 resize to 504 crop, no JPEG aug.",bfree_dinov2_ft4,bfree_dinov2_504_ft4,30,400,0.66125,0.765,0.10375,0.07,0.13625
+"Input: 224 resize to 504 crop, no JPEG aug.",bfree_dinov2_ft4,bfree_dinov2_504_ft4,mean_of_5,400,0.7384999999999999,0.8815,0.14300000000000002,0.12225000000000001,0.16399999999999998
+"Input: 224 resize to 504 crop, JPEG aug.",bfree_dinov2_ft4_jpeg,bfree_dinov2_504_ft4_jpeg,clean,400,0.80125,0.9400000000000001,0.13875,0.11125,0.16375
+"Input: 224 resize to 504 crop, JPEG aug.",bfree_dinov2_ft4_jpeg,bfree_dinov2_504_ft4_jpeg,95,400,0.80375,0.9349999999999999,0.13125,0.10375,0.15875
+"Input: 224 resize to 504 crop, JPEG aug.",bfree_dinov2_ft4_jpeg,bfree_dinov2_504_ft4_jpeg,75,400,0.77375,0.93125,0.1575,0.12996875,0.18375
+"Input: 224 resize to 504 crop, JPEG aug.",bfree_dinov2_ft4_jpeg,bfree_dinov2_504_ft4_jpeg,50,400,0.735,0.91375,0.17875,0.15,0.2062812499999998
+"Input: 224 resize to 504 crop, JPEG aug.",bfree_dinov2_ft4_jpeg,bfree_dinov2_504_ft4_jpeg,30,400,0.69,0.87625,0.18625,0.1575,0.21625
+"Input: 224 resize to 504 crop, JPEG aug.",bfree_dinov2_ft4_jpeg,bfree_dinov2_504_ft4_jpeg,mean_of_5,400,0.76075,0.91925,0.1585,0.13725,0.17825000000000002
+"Depth: 4 to 8 blocks, 504 crop, JPEG aug.",bfree_dinov2_504_ft4_jpeg,bfree_dinov2_504_ft8_jpeg,clean,400,0.94,0.985,0.045,0.02875,0.0625
+"Depth: 4 to 8 blocks, 504 crop, JPEG aug.",bfree_dinov2_504_ft4_jpeg,bfree_dinov2_504_ft8_jpeg,95,400,0.935,0.9825,0.0475,0.03,0.065
+"Depth: 4 to 8 blocks, 504 crop, JPEG aug.",bfree_dinov2_504_ft4_jpeg,bfree_dinov2_504_ft8_jpeg,75,400,0.93125,0.9500000000000001,0.01875,-0.00125,0.03875
+"Depth: 4 to 8 blocks, 504 crop, JPEG aug.",bfree_dinov2_504_ft4_jpeg,bfree_dinov2_504_ft8_jpeg,50,400,0.91375,0.9312499999999999,0.0175,-0.005,0.04
+"Depth: 4 to 8 blocks, 504 crop, JPEG aug.",bfree_dinov2_504_ft4_jpeg,bfree_dinov2_504_ft8_jpeg,30,400,0.87625,0.88625,0.01,-0.01875,0.0375
+"Depth: 4 to 8 blocks, 504 crop, JPEG aug.",bfree_dinov2_504_ft4_jpeg,bfree_dinov2_504_ft8_jpeg,mean_of_5,400,0.9192499999999999,0.947,0.027750000000000004,0.01125,0.044000000000000004
+"Head: linear to MLP, 224 resize",bfree_dinov2_ft4,bfree_dinov2_ft4_mlp,clean,400,0.81375,0.8125,-0.00125,-0.02625,0.0225
+"Head: linear to MLP, 224 resize",bfree_dinov2_ft4,bfree_dinov2_ft4_mlp,95,400,0.79375,0.80375,0.01,-0.01375,0.035
+"Head: linear to MLP, 224 resize",bfree_dinov2_ft4,bfree_dinov2_ft4_mlp,75,400,0.74,0.7424999999999999,0.0025,-0.02125,0.02625
+"Head: linear to MLP, 224 resize",bfree_dinov2_ft4,bfree_dinov2_ft4_mlp,50,400,0.68375,0.6875,0.00375,-0.02125,0.03125
+"Head: linear to MLP, 224 resize",bfree_dinov2_ft4,bfree_dinov2_ft4_mlp,30,400,0.66125,0.6375,-0.02375,-0.045,-0.00125
+"Head: linear to MLP, 224 resize",bfree_dinov2_ft4,bfree_dinov2_ft4_mlp,mean_of_5,400,0.7384999999999999,0.7367499999999999,-0.0017499999999999987,-0.01575,0.01275624999999997

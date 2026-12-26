@@ -1,0 +1,45 @@
+{
+  "dataset": "B-Free real COCO 512 and SD2.1 self-conditioned, GRIP-UNINA",
+  "dataset_url": "https://grip-unina.github.io/B-Free/",
+  "zip_files": [
+    {
+      "name": "COCO_real_512.zip",
+      "bytes": 22039405628,
+      "published_md5": "41741e8e81e61455d01455452fcf15ae"
+    },
+    {
+      "name": "SD2.1_selfconditioned.zip",
+      "bytes": 21790428366,
+      "published_md5": "a96855ced782ce09b6139ba68af94dd0"
+    }
+  ],
+  "manifest_files": [
+    "train_list.csv",
+    "valid_list.csv"
+  ],
+  "seed": 681,
+  "sample_pairs": {
+    "train": 1000,
+    "validation": 400,
+    "test": 400
+  },
+  "image_size": 128,
+  "n_features": 133,
+  "feature_protocol": "same as M1 Defactify: 8x8 Y DCT 64 means + 64 stds + 5 intensity statistics",
+  "training": "clean images; StandardScaler + class-balanced LogisticRegression",
+  "jpeg_quality_factors": [
+    95,
+    75,
+    50,
+    30
+  ],
+  "jpeg_subsampling": "4:4:4",
+  "test_evaluated": false,
+  "elapsed_seconds": 93.79,
+  "limitations": [
+    "Dataset origin differs from Defactify; comparison requires equal evaluation data.",
+    "Original file formats/encoding histories may remain detectable despite matching source content.",
+    "DCT is computed from decoded pixels, not extracted from JPEG bitstreams.",
+    "Use test only after model selection; do not repeatedly tune to test."
+  ]
+}

@@ -41,6 +41,8 @@ def main():
     parser.add_argument("--image-size", type=int, default=224)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--epochs", type=int, default=4)
+    parser.add_argument("--selection-pairs", type=int, default=200,
+                        help="Reserve source pairs from training pool for epoch selection; external validation remains untouched")
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=681)
     parser.add_argument("--unfreeze-last", type=int, default=0, help="Unfreeze last N feature blocks (0=head only)")
@@ -51,6 +53,8 @@ def main():
 
     if min(args.n_train, args.n_val, args.n_test, args.batch_size, args.epochs) < 1:
         parser.error("Pair counts, batch size and epochs must be positive")
+    if args.selection_pairs < 1 or args.selection_pairs >= args.n_train:
+        parser.error("--selection-pairs must be >=1 and smaller than --n-train")
     if args.unfreeze_last < 0:
         parser.error("--unfreeze-last cannot be negative")
     if not 8 <= args.image_size <= 512:
@@ -145,11 +149,18 @@ def main():
             self.generated.close()
 
     begin = time.perf_counter()
-    train_data = ZipImages(splits["train"], augment=True)
-    validation_data = ZipImages(splits["validation"])
+    # A separate selection partition prevents reusing the 400-pair comparison
+    # validation partition for per-epoch checkpoint choice.
+    training_ids = list(splits["train"])
+    shuffle_rng = random.Random(args.seed + 202)
+    shuffle_rng.shuffle(training_ids)
+    selection_ids = training_ids[:args.selection_pairs]
+    fitting_ids = training_ids[args.selection_pairs:]
+    train_data = ZipImages(fitting_ids, augment=True)
+    selection_data = ZipImages(selection_ids)
     # 0 workers avoids Windows spawn/pickling ZIP handle problems.
     train_loader = DataLoader(train_data, batch_size=args.batch_size, shuffle=True, num_workers=0)
-    val_loader = DataLoader(validation_data, batch_size=args.batch_size, shuffle=False, num_workers=0)
+    select_loader = DataLoader(selection_data, batch_size=args.batch_size, shuffle=False, num_workers=0)
 
     try:
         weights = models.MobileNet_V3_Small_Weights.DEFAULT
@@ -186,7 +197,7 @@ def main():
                 "accuracy": float(accuracy_score(yy, pred)),
                 "balanced_accuracy": float(balanced_accuracy_score(yy, pred)),
                 "roc_auc": float(roc_auc_score(yy, pp)),
-            }
+            }, yy, pp
 
         args.out_dir.mkdir(parents=True, exist_ok=True)
         best_score = -1.0
@@ -194,10 +205,12 @@ def main():
         checkpoint = args.out_dir / "mobilenetv3_small_best.pt"
         for epoch in range(1, args.epochs + 1):
             model.train()
-            # Keep frozen feature blocks in eval mode to avoid updating their
-            # BatchNorm running statistics during head-only transfer learning.
-            if args.unfreeze_last == 0:
-                model.features.eval()
+            # Frozen blocks, including their BatchNorm running statistics,
+            # remain in eval. Only explicitly unfrozen final blocks train.
+            model.features.eval()
+            if args.unfreeze_last:
+                for block in list(model.features.children())[-args.unfreeze_last:]:
+                    block.train()
             total_loss = 0.0
             examples = 0
             for images, actual in train_loader:
@@ -215,22 +228,22 @@ def main():
                 scaler.update()
                 total_loss += loss.item() * len(actual)
                 examples += len(actual)
-            val = evaluate(val_loader)
+            selection, _, _ = evaluate(select_loader)
             record = {
                 "epoch": epoch,
                 "train_loss": total_loss / max(examples, 1),
-                **{f"validation_{k}": v for k, v in val.items()},
+                **{f"selection_{k}": v for k, v in selection.items()},
             }
             history.append(record)
             print(
                 f"Epoch {epoch:02d}/{args.epochs}: "
                 f"train_loss={record['train_loss']:.4f}, "
-                f"val_balanced={val['balanced_accuracy']:.3f}, "
-                f"val_auc={val['roc_auc']:.3f}",
+                f"selection_balanced={selection['balanced_accuracy']:.3f}, "
+                f"selection_auc={selection['roc_auc']:.3f}",
                 flush=True,
             )
-            if val["roc_auc"] > best_score:
-                best_score = val["roc_auc"]
+            if selection["roc_auc"] > best_score:
+                best_score = selection["roc_auc"]
                 torch.save(model.state_dict(), checkpoint)
         # weights_only avoids unpickling arbitrary Python objects from external sources.
         model.load_state_dict(torch.load(checkpoint, map_location=device, weights_only=True))
@@ -239,13 +252,26 @@ def main():
             writer.writeheader()
             writer.writerows(history)
 
-        results = []
+        results, predictions = [], []
         for split in ("validation", "test") if args.evaluate_test else ("validation",):
             for qf in [None] + args.qfs:
                 data = ZipImages(splits[split], augment=False, qf=qf)
                 try:
                     loader = DataLoader(data, batch_size=args.batch_size, shuffle=False, num_workers=0)
-                    scored = evaluate(loader)
+                    scored, truth, scores = evaluate(loader)
+                    for (image_id, label, _, _), actual, probability in zip(data.samples, truth, scores):
+                        if label != int(actual):
+                            raise RuntimeError("Dataset sample order and evaluation labels differ")
+                        predictions.append({
+                            "source_id": image_id,
+                            "label": int(actual),
+                            "split": split,
+                            "qf": "clean" if qf is None else qf,
+                            "model_id": "mobilenetv3_small",
+                            "seed": args.seed,
+                            "score": float(probability),
+                            "prediction": int(probability >= 0.5),
+                        })
                 finally:
                     data.close()
                 results.append({
@@ -261,6 +287,10 @@ def main():
             writer = csv.DictWriter(file, fieldnames=results[0].keys())
             writer.writeheader()
             writer.writerows(results)
+        with (args.out_dir / "predictions.csv").open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=predictions[0].keys())
+            writer.writeheader()
+            writer.writerows(predictions)
 
         config = {
             "dataset": "B-Free COCO real / SD2.1 selfconditioned",
@@ -274,10 +304,14 @@ def main():
             "jpeg_augmentation": args.jpeg_augmentation,
             "seed": args.seed,
             "paired_source_ids": {key: len(value) for key, value in splits.items()},
+            "fitting_source_pairs": len(fitting_ids),
+            "epoch_selection_source_pairs": len(selection_ids),
+            "epoch_selection_method": "training-derived held-out pairs, not fixed external validation",
+            "evaluation_prediction_file": "predictions.csv",
             "test_evaluated": args.evaluate_test,
             "device": str(device),
             "pytorch_version": torch.__version__,
-            "best_validation_auc": best_score,
+            "best_selection_auc": best_score,
             "checkpoint": checkpoint.name,
             "elapsed_seconds": round(time.perf_counter() - begin, 2),
             "limitations": "Pretrained CNN transfer learning, not reproduction of B-Free ViT. Test must remain sealed during model selection.",
@@ -288,7 +322,7 @@ def main():
         print(f"Saved best CNN checkpoint: {checkpoint.resolve()}", flush=True)
     finally:
         train_data.close()
-        validation_data.close()
+        selection_data.close()
 
 
 if __name__ == "__main__":
